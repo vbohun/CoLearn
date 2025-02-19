@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>Профіль користувача</h2>
+    <div class="row">
+        <!-- Фото профілю -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <img src="{{ url_for('static', filename='images/' + current_user.profile_picture) }}" alt="User Photo"   class="rounded-circle mb-3" width="150" height="150">
+                    <h4>{{ user.username }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Інформація про користувача -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Інформація про профіль</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>Ім'я користувача:</strong> {{ user.username }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Електронна пошта:</strong> {{ user.email }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Біографія:</strong> {{ user.bio or "Немає інформації" }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

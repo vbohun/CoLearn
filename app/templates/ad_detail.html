@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Заголовок оголошення -->
+            <h1>{{ announcement.title }}</h1>
+
+            <!-- Повний опис оголошення -->
+            <p class="lead">{{ announcement.description }}</p>
+
+            <!-- Інформація про автора -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Автор оголошення</h5>
+                    <p class="card-text">
+                        <strong>Ім'я:</strong> {{ announcement.user.username }}<br>
+                        <strong>Електронна пошта:</strong> {{ announcement.user.email }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Кнопка "Написати" (поки неактивна) -->
+            <div class="card">
+                <div class="card-body">
+                    <button class="btn btn-primary w-100" disabled>Написати</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

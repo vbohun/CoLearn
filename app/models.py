@@ -10,7 +10,7 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(50), nullable=False)
     email = db.Column(db.String(100), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
-    profile_picture = db.Column(db.String(255), nullable=True, default="default.jpg")
+    profile_picture = db.Column(db.String(255), nullable=True, default="default.jpg") #виправити на юрл 
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     bio = db.Column(db.String(500), nullable=True)
 

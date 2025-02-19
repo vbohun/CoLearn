@@ -14,3 +14,6 @@ body {
 .btn-primary:hover {
     background-color: #0056b3;
 }
+.navbar .dropdown-toggle img {
+    margin-right: 10px;
+}

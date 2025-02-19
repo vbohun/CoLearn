@@ -2,8 +2,8 @@ from flask import render_template, url_for, flash, redirect, request, session
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
 from app import app, db
-from app.models import User
-from app.forms import LoginForm, RegistrationForm
+from app.models import User, Category, Announcement
+from app.forms import LoginForm, RegistrationForm, CreateAnnouncementForm
 
 @app.before_request
 def require_login():
@@ -63,5 +63,45 @@ def register():
     return render_template("register.html", form=form)
 
 @app.route("/")
+@login_required
 def home():
-    return render_template("home.html")
+    # Отримуємо всі категорії та оголошення з бази даних
+    categories = Category.query.all()
+    announcements = Announcement.query.all()
+    return render_template("home.html", categories=categories, announcements=announcements)
+
+@app.route("/create_ad", methods=["GET", "POST"])
+@login_required
+def create_announcement():
+    form = CreateAnnouncementForm()
+
+    # Заповнюємо список категорій
+    form.category.choices = [(category.id, category.name) for category in Category.query.all()]
+
+    if form.validate_on_submit():
+        # Створюємо нове оголошення
+        announcement = Announcement(
+            title=form.title.data,
+            description=form.description.data,
+            category_id=form.category.data,
+            user_id=current_user.id
+        )
+        db.session.add(announcement)
+        db.session.commit()
+
+        flash("Оголошення успішно створено!", "success")
+        return redirect(url_for("home"))
+
+    return render_template("create_ad.html", form=form)
+
+
+
+@app.route("/announcement/<int:announcement_id>")
+def announcement_details(announcement_id):
+    announcement = Announcement.query.get_or_404(announcement_id)
+    return render_template("ad_detail.html", announcement=announcement)
+
+@app.route("/profile")
+@login_required
+def profile():
+    return render_template("profile.html", user=current_user)

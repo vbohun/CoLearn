@@ -8,9 +8,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
+    <!-- Хедер для неавторизованих користувачів -->
+    {% if not current_user.is_authenticated %}
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('register') }}">CoLearn</a>
+            <a class="navbar-brand" href="{{ url_for('home') }}">CoLearn</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -20,17 +22,56 @@
                         <a class="nav-link" href="{{ url_for('register') }}">Реєстрація</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('login') }}">Вхід</a>
+                        <a class="nav-link" href="{{ url_for('login') }}">Увійти</a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
+    {% else %}
+    <!-- Хедер для авторизованих користувачів -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <!-- Лого зліва -->
+            <a class="navbar-brand" href="{{ url_for('home') }}">CoLearn</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <!-- Кнопка "Чати" (поки неактивна) -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" disabled>Чати</a>
+                    </li>
+                    <!-- Кнопка "Створити оголошення" -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('create_announcement') }}">Створити оголошення</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    <!-- Ім'я користувача та фото -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="{{ url_for('static', filename='images/' + current_user.profile_picture) }}" alt="User Photo" class="rounded-circle" width="30" height="30"> <!-- замінити! профпіки будуть зберішатись на сервісі від амазон -->
+                            {{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="#">Профіль</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">Вийти</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
 
+    <!-- Основний вміст сторінки -->
     <div class="container mt-5">
         {% block content %}{% endblock %}
     </div>
 
+    <!-- Підключення Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
