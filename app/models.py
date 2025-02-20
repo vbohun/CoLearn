@@ -12,7 +12,7 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(50), nullable=False)
     email = db.Column(db.String(100), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
-    profile_picture = db.Column(db.String(255), nullable=True, default=DEFAULT_PROFILE_PIC) 
+    profile_picture = db.Column(db.String(255), nullable=True, default=DEFAULT_PROFILE_PIC)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     bio = db.Column(db.String(500), nullable=True)
 
@@ -21,12 +21,14 @@ class User(UserMixin, db.Model):
     received_messages = db.relationship('Message', foreign_keys='Message.receiver_id', backref='receiver', lazy=True)
     admin_actions = db.relationship('AdminAction', backref='admin', lazy=True)
 
-    def __init__(self, username, profile_image_url=None):
+    def __init__(self, username, email, password_hash, profile_picture=None):
         self.username = username
-        self.profile_image_url = profile_image_url or DEFAULT_PROFILE_PIC
+        self.email = email
+        self.password_hash = password_hash
+        self.profile_picture = profile_picture or DEFAULT_PROFILE_PIC
 
-def get_id(self):
-    return str(self.id)
+    def get_id(self):
+        return str(self.id)
 
 @login_manager.user_loader
 def load_user(user_id):
