@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>Чат</h2>
+    <div class="row">
+        <!-- Список користувачів -->
+        <div class="col-md-4">
+            <div class="list-group">
+                {% for user in users %}
+                    <a href="{{ url_for('chat_with_user', user_id=user.id) }}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <!-- Аватар користувача -->
+                        <img src="{{ user.profile_picture }}" alt="{{ user.username }}" class="rounded-circle me-3" width="40" height="40">
+                        <div>
+                            <strong>{{ user.username }}</strong>
+                            <!-- Останнє повідомлення -->
+                            {% set last_message = user.last_message %}
+                            {% if last_message %}
+                                <p class="mb-0 text-muted">{{ last_message.message|truncate(30) }}</p>
+                                <small class="text-muted">{{ last_message.sent_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            {% else %}
+                                <p class="mb-0 text-muted">Немає повідомлень</p>
+                            {% endif %}
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Вибір діалогу -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Виберіть діалог</h5>
+                    <p class="card-text">Оберіть користувача зі списку, щоб почати діалог.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

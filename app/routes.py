@@ -1,8 +1,8 @@
-from flask import render_template, url_for, flash, redirect, request, session
+from flask import render_template, url_for, flash, redirect, request, session, jsonify
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
 from app import app, db
-from app.models import User, Category, Announcement
+from app.models import User, Category, Announcement, Message
 from app.forms import LoginForm, RegistrationForm, CreateAnnouncementForm
 
 @app.before_request
@@ -78,6 +78,12 @@ def create_announcement():
     # Заповнюємо список категорій
     form.category.choices = [(category.id, category.name) for category in Category.query.all()]
 
+    # Перевіряємо кількість оголошень користувача
+    user_announcements_count = Announcement.query.filter_by(user_id=current_user.id).count()
+    if user_announcements_count >= 3:
+        flash("Ви досягли максимальної кількості оголошень (3). Видаліть одне з існуючих, щоб створити нове.", "warning")
+        return redirect(url_for("profile"))
+
     if form.validate_on_submit():
         # Створюємо нове оголошення
         announcement = Announcement(
@@ -105,3 +111,87 @@ def announcement_details(announcement_id):
 @login_required
 def profile():
     return render_template("profile.html", user=current_user)
+
+@app.route("/chat")
+@login_required
+def chat():
+    # Отримуємо список користувачів, з якими був діалог (виключаючи себе)
+    users = db.session.query(User).join(
+        Message, (Message.sender_id == User.id) | (Message.receiver_id == User.id)
+    ).filter(
+        ((Message.sender_id == current_user.id) | (Message.receiver_id == current_user.id)) &
+        (User.id != current_user.id)  # Виключаємо поточного користувача
+    ).group_by(User.id).all()
+
+    # Додаємо останнє повідомлення для кожного користувача
+    for user in users:
+        last_message = Message.query.filter(
+            ((Message.sender_id == current_user.id) & (Message.receiver_id == user.id)) |
+            ((Message.sender_id == user.id) & (Message.receiver_id == current_user.id))
+        ).order_by(Message.sent_at.desc()).first()
+        user.last_message = last_message
+
+    return render_template("chat.html", users=users)
+
+@app.route("/chat/<int:user_id>")
+@login_required
+def chat_with_user(user_id):
+    # Отримуємо повідомлення між поточним користувачем та вибраним користувачем
+    messages = Message.query.filter(
+        ((Message.sender_id == current_user.id) & (Message.receiver_id == user_id)) |
+        ((Message.sender_id == user_id) & (Message.receiver_id == current_user.id))
+    ).order_by(Message.sent_at.asc()).all()
+
+    # Отримуємо інформацію про вибраного користувача
+    user = User.query.get_or_404(user_id)
+
+    return render_template("chat_with_user.html", messages=messages, user=user)
+@app.route("/send_message", methods=["POST"])
+@login_required
+def send_message():
+    data = request.get_json()
+
+    # Логування отриманих даних для відладки
+    print("Отримані дані:", data)
+
+    if not data:
+        return jsonify({"error": "Немає даних у запиті"}), 400
+
+    receiver_id = data.get("receiver_id")
+    message_text = data.get("message")
+
+    if not receiver_id or not message_text:
+        return jsonify({"error": "Необхідно вказати receiver_id та message"}), 400
+
+    # Перевірка, чи існує отримувач
+    receiver = User.query.get(receiver_id)
+    if not receiver:
+        return jsonify({"error": "Отримувача не знайдено"}), 404
+
+    # Створюємо нове повідомлення
+    message = Message(
+        sender_id=current_user.id,
+        receiver_id=receiver_id,
+        message=message_text
+    )
+    db.session.add(message)
+    db.session.commit()
+
+    return jsonify({"success": True})
+
+@app.route("/delete_announcement/<int:announcement_id>", methods=["POST"])
+@login_required
+def delete_announcement(announcement_id):
+    announcement = Announcement.query.get_or_404(announcement_id)
+
+    # Перевіряємо, чи оголошення належить поточному користувачу
+    if announcement.user_id != current_user.id:
+        flash("Ви не можете видалити це оголошення.", "danger")
+        return redirect(url_for("profile"))
+
+    # Видаляємо оголошення
+    db.session.delete(announcement)
+    db.session.commit()
+
+    flash("Оголошення успішно видалено!", "success")
+    return redirect(url_for("profile"))

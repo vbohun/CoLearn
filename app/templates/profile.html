@@ -8,7 +8,7 @@
         <div class="col-md-4">
             <div class="card mb-4">
                 <div class="card-body text-center">
-                    <img src="{{ url_for('static', filename='images/' + current_user.profile_picture) }}" alt="User Photo"   class="rounded-circle mb-3" width="150" height="150">
+                    <img src="{{ url_for('static', filename='images/' + current_user.profile_picture) }}" alt="User Photo" class="rounded-circle mb-3" width="150" height="150">
                     <h4>{{ user.username }}</h4>
                 </div>
             </div>
@@ -16,7 +16,7 @@
 
         <!-- Інформація про користувача -->
         <div class="col-md-8">
-            <div class="card">
+            <div class="card mb-4">
                 <div class="card-body">
                     <h5 class="card-title">Інформація про профіль</h5>
                     <ul class="list-group list-group-flush">
@@ -30,6 +30,31 @@
                             <strong>Біографія:</strong> {{ user.bio or "Немає інформації" }}
                         </li>
                     </ul>
+                </div>
+            </div>
+
+            <!-- Оголошення користувача -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Мої оголошення</h5>
+                    {% if user.announcements %}
+                        <ul class="list-group list-group-flush">
+                            {% for announcement in user.announcements %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ announcement.title }}</strong>
+                                        <p>{{ announcement.description }}</p>
+                                        <small class="text-muted">Категорія: {{ announcement.category.name }}</small>
+                                    </div>
+                                    <form action="{{ url_for('delete_announcement', announcement_id=announcement.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>У вас немає оголошень.</p>
+                    {% endif %}
                 </div>
             </div>
         </div>

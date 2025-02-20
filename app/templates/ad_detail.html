@@ -23,10 +23,12 @@
         </div>
 
         <div class="col-md-4">
-            <!-- Кнопка "Написати" (поки неактивна) -->
+            <!-- Кнопка "Написати" -->
             <div class="card">
                 <div class="card-body">
-                    <button class="btn btn-primary w-100" disabled>Написати</button>
+                    <a href="{{ url_for('chat_with_user', user_id=announcement.user.id) }}" class="btn btn-primary w-100">
+                        Написати
+                    </a>
                 </div>
             </div>
         </div>
