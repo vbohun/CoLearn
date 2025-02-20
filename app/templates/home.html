@@ -1,177 +1,151 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <!-- Бокова панель з категоріями -->
-        <div class="col-md-3 bg-light p-4">
-            <h4>Категорії</h4>
-            <div id="categories">
-                <!-- Розділ 1: Програмування та IT -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('programming')">
-                        <h5>Програмування та IT</h5>
-                    </button>
-                    <ul id="programming" class="list-group">
-                        <li class="list-group-item">Python</li>
-                        <li class="list-group-item">JavaScript</li>
-                        <li class="list-group-item">Java</li>
-                        <li class="list-group-item">C++</li>
-                        <li class="list-group-item">Web Development</li>
-                        <li class="list-group-item">Data Science</li>
-                        <li class="list-group-item">Mobile Development</li>
-                        <li class="list-group-item">Game Development</li>
-                        <li class="list-group-item">DevOps</li>
-                        <li class="list-group-item">Cybersecurity</li>
-                    </ul>
-                </div>
-
-                <!-- Розділ 2: Музика -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('music')">
-                        <h5>Музика</h5>
-                    </button>
-                    <ul id="music" class="list-group">
-                        <li class="list-group-item">Гітара</li>
-                        <li class="list-group-item">Фортепіано</li>
-                        <li class="list-group-item">Вокал</li>
-                        <li class="list-group-item">Музична теорія</li>
-                        <li class="list-group-item">Електронна музика</li>
-                        <li class="list-group-item">Ударні інструменти</li>
-                        <li class="list-group-item">Скрипка</li>
-                    </ul>
-                </div>
-
-                <!-- Розділ 3: Мистецтво та дизайн -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('art')">
-                        <h5>Мистецтво та дизайн</h5>
-                    </button>
-                    <ul id="art" class="list-group">
-                        <li class="list-group-item">Рисунок</li>
-                        <li class="list-group-item">Графічний дизайн</li>
-                        <li class="list-group-item">Фотографія</li>
-                        <li class="list-group-item">3D-моделювання</li>
-                        <li class="list-group-item">Дизайн інтерфейсів (UI/UX)</li>
-                        <li class="list-group-item">Каліграфія</li>
-                        <li class="list-group-item">Анімація</li>
-                    </ul>
-                </div>
-
-                <!-- Розділ 4: Ігри та розваги -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('games')">
-                        <h5>Ігри та розваги</h5>
-                    </button>
-                    <ul id="games" class="list-group">
-                        <li class="list-group-item">Шахи</li>
-                        <li class="list-group-item">Покер</li>
-                        <li class="list-group-item">Настільні ігри</li>
-                        <li class="list-group-item">Відеоігри</li>
-                        <li class="list-group-item">Квести та головоломки</li>
-                    </ul>
-                </div>
-
-                <!-- Розділ 5: Мови та література -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('languages')">
-                        <h5>Мови та література</h5>
-                    </button>
-                    <ul id="languages" class="list-group">
-                        <li class="list-group-item">Англійська мова</li>
-                        <li class="list-group-item">Іспанська мова</li>
-                        <li class="list-group-item">Німецька мова</li>
-                        <li class="list-group-item">Письменництво</li>
-                        <li class="list-group-item">Літературний аналіз</li>
-                        <li class="list-group-item">Переклади</li>
-                    </ul>
-                </div>
-
-                <!-- Розділ 6: Наука та техніка -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('science')">
-                        <h5>Наука та техніка</h5>
-                    </button>
-                    <ul id="science" class="list-group">
-                        <li class="list-group-item">Математика</li>
-                        <li class="list-group-item">Фізика</li>
-                        <li class="list-group-item">Хімія</li>
-                        <li class="list-group-item">Біологія</li>
-                        <li class="list-group-item">Астрономія</li>
-                        <li class="list-group-item">Робототехніка</li>
-                    </ul>
-                </div>
-
-                <!-- Розділ 7: Бізнес та фінанси -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('business')">
-                        <h5>Бізнес та фінанси</h5>
-                    </button>
-                    <ul id="business" class="list-group">
-                        <li class="list-group-item">Підприємництво</li>
-                        <li class="list-group-item">Маркетинг</li>
-                        <li class="list-group-item">Фінансова грамотність</li>
-                        <li class="list-group-item">Економіка</li>
-                        <li class="list-group-item">Продажі</li>
-                    </ul>
-                </div>
-
-                <!-- Розділ 8: Спорт та здоров'я -->
-                <div class="category-section">
-                    <button class="btn btn-link" onclick="toggleSection('sport')">
-                        <h5>Спорт та здоров'я</h5>
-                    </button>
-                    <ul id="sport" class="list-group">
-                        <li class="list-group-item">Фітнес</li>
-                        <li class="list-group-item">Йога</li>
-                        <li class="list-group-item">Бойові мистецтва</li>
-                        <li class="list-group-item">Харчування</li>
-                        <li class="list-group-item">Медитація</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Основна частина з оголошеннями -->
-        <div class="col-md-9 p-4">
-            <h2>Оголошення</h2>
-            <div class="row">
-                {% for announcement in announcements %}
-                    <div class="col-md-6 mb-4">
-                        <div class="card shadow-sm">
-                            <div class="card-body">
-                                <h5 class="card-title">{{ announcement.title }}</h5>
-                                <p class="card-text">{{ announcement.description }}</p>
-                                <p class="text-muted">
-                                    <small>Автор: {{ announcement.user.username }}</small>
-                                </p>
-                                <a href="{{ url_for('announcement_details', announcement_id=announcement.id) }}" class="btn btn-outline-primary">Детальніше</a>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
+<div class="container">
+    <h2>Categories</h2>
+    <div class="mb-3" id="categories-container">
+        {% for category in categories %}
+        <button class="btn btn-outline-primary category-btn" 
+                onclick="toggleCategoryFilter('{{ category.id }}')" 
+                id="category-btn-{{ category.id }}" 
+                style="margin-right: 5px; margin-bottom: 5px;">
+            {{ category.name }}
+        </button>
+        {% endfor %}
     </div>
+    <button class="btn-show-more" id="show-more-btn" onclick="toggleShowMore()">
+        Show more <span id="arrow-icon">▼</span>
+    </button>
 </div>
 
-<!-- JavaScript для розгортання/згортання розділів -->
+<h2>Announcements</h2>
+<div id="announcements-list" class="row">
+    {% for announcement in announcements.items %}
+        <div class="col-md-6 mb-4 card-container" data-category-id="{{ announcement.category.id }}">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ announcement.title }}</h5>
+                    <p class="card-text">{{ announcement.description }}</p>
+                    <p class="text-muted">
+                        <small>Category: {{ announcement.category.name }}</small>
+                    </p>
+                    <p class="text-muted">
+                        <small>Author: {{ announcement.user.username }}</small>
+                    </p>
+                    <a href="{{ url_for('announcement_details', announcement_id=announcement.id) }}" 
+                       class="btn btn-outline-primary">View details</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if announcements.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('home', page=announcements.prev_num, category=request.args.get('category')) }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">&laquo;</span>
+            </li>
+        {% endif %}
+
+        {% for page_num in announcements.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == announcements.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('home', page=page_num, category=request.args.get('category')) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if announcements.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('home', page=announcements.next_num, category=request.args.get('category')) }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">&raquo;</span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+</div>
+
 <script>
-    function toggleSection(sectionId) {
-        const section = document.getElementById(sectionId);
-        if (section.style.display === "none") {
-            section.style.display = "block";
-        } else {
-            section.style.display = "none";
+let selectedCategory = null;
+let showAllCategories = false;
+const maxVisibleCategories = 20; // Number of categories to show initially
+
+window.onload = function() {
+    showAllCategories = false; // Initially, categories are collapsed
+    toggleShowMore(); // Initialize category display
+};
+
+function toggleCategoryFilter(categoryId) {
+    const button = document.getElementById(`category-btn-${categoryId}`);
+
+    if (selectedCategory === categoryId) {
+        selectedCategory = null;
+        button.classList.remove('btn-primary');
+        button.classList.add('btn-outline-primary');
+    } else {
+        if (selectedCategory !== null) {
+            const previousButton = document.getElementById(`category-btn-${selectedCategory}`);
+            previousButton.classList.remove('btn-primary');
+            previousButton.classList.add('btn-outline-primary');
         }
+        selectedCategory = categoryId;
+        button.classList.remove('btn-outline-primary');
+        button.classList.add('btn-primary');
     }
 
-    // За замовчуванням згортаємо всі розділи
-    document.addEventListener("DOMContentLoaded", function () {
-        const sections = document.querySelectorAll("#categories ul");
-        sections.forEach(section => {
-            section.style.display = "none";
-        });
+    filterAnnouncements();
+}
+
+function resetFilter() {
+    selectedCategory = null;
+    document.querySelectorAll('.btn-primary').forEach(btn => {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-outline-primary');
     });
+    filterAnnouncements();
+}
+
+function filterAnnouncements() {
+    const announcements = document.querySelectorAll('#announcements-list .card-container');
+    announcements.forEach(card => {
+        const cardCategoryId = card.getAttribute('data-category-id');
+        const isVisible = selectedCategory === null || cardCategoryId === selectedCategory;
+        card.style.display = isVisible ? 'block' : 'none';
+    });
+}
+
+function toggleShowMore() {
+    const categoryButtons = document.querySelectorAll('.category-btn');
+
+    categoryButtons.forEach((btn, index) => {
+        if (showAllCategories || index < maxVisibleCategories) {
+            btn.style.display = 'inline-block';
+        } else {
+            btn.style.display = 'none';
+        }
+    });
+
+    const showMoreBtn = document.getElementById('show-more-btn');
+    showMoreBtn.textContent = showAllCategories ? 'Show less' : 'Show more';
+    showAllCategories = !showAllCategories;
+}
 </script>
+
 {% endblock %}

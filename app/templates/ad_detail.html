@@ -4,31 +4,38 @@
 <div class="container">
     <div class="row">
         <div class="col-md-8">
-            <!-- Заголовок оголошення -->
+            <!-- Announcement Title -->
             <h1>{{ announcement.title }}</h1>
 
-            <!-- Повний опис оголошення -->
+            <!-- Full Description of the Announcement -->
             <p class="lead">{{ announcement.description }}</p>
 
-            <!-- Інформація про автора -->
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">Автор оголошення</h5>
-                    <p class="card-text">
-                        <strong>Ім'я:</strong> {{ announcement.user.username }}<br>
-                        <strong>Електронна пошта:</strong> {{ announcement.user.email }}
-                    </p>
-                </div>
+            <!-- Category Information -->
+            <div class="mb-4">
+                <h5>Category:</h5>
+                <p>{{ announcement.category.name }}</p>
             </div>
+
+            <!-- Author Information -->
+           
+                    <h3 class="card-title">Author</h3>
+                    <p class="card-text">
+                        <strong style=" font-size: 1.2rem;">{{ announcement.user.username }}</strong><br>
+                    </p>
+                
         </div>
 
         <div class="col-md-4">
-            <!-- Кнопка "Написати" -->
+            <!-- "Message" Button -->
             <div class="card">
                 <div class="card-body">
-                    <a href="{{ url_for('chat_with_user', user_id=announcement.user.id) }}" class="btn btn-primary w-100">
-                        Написати
-                    </a>
+                    {% if current_user.id == announcement.user.id %}
+                        <button class="btn btn-secondary w-100" disabled>Message</button>
+                    {% else %}
+                        <a href="{{ url_for('chat_with_user', user_id=announcement.user.id) }}" class="btn btn-primary w-100">
+                            Message
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>

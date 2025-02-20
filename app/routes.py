@@ -3,7 +3,8 @@ from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
 from app import app, db
 from app.models import User, Category, Announcement, Message
-from app.forms import LoginForm, RegistrationForm, CreateAnnouncementForm
+from app.forms import LoginForm, RegistrationForm, CreateAnnouncementForm, EditProfileForm
+import cloudinary.uploader
 
 @app.before_request
 def require_login():
@@ -14,7 +15,7 @@ def require_login():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("home"))  # Якщо вже увійшов - на головну
+        return redirect(url_for("home"))  # If already logged in - to the home page
 
     form = LoginForm()
     if form.validate_on_submit():
@@ -65,27 +66,44 @@ def register():
 @app.route("/")
 @login_required
 def home():
-    # Отримуємо всі категорії та оголошення з бази даних
+    # Get the page number from query parameters (default is 1)
+    page = request.args.get('page', 1, type=int)
+    
+    # Get the category from query parameters
+    category = request.args.get('category')
+    
+    # Get the search text from query parameters
+    query = request.args.get('query')
+    
+    # If there's a search query, filter announcements by title
+    if query:
+        announcements = Announcement.query.filter(Announcement.title.ilike(f'%{query}%')).paginate(page=page, per_page=12)
+    elif category:
+        announcements = Announcement.query.filter_by(category_id=category).paginate(page=page, per_page=6)
+    else:
+        announcements = Announcement.query.paginate(page=page, per_page=12)
+    
+    # Get all categories to display in the sidebar
     categories = Category.query.all()
-    announcements = Announcement.query.all()
-    return render_template("home.html", categories=categories, announcements=announcements)
+
+    return render_template("home.html", categories=categories, announcements=announcements, user=current_user, query=query)
 
 @app.route("/create_ad", methods=["GET", "POST"])
 @login_required
 def create_announcement():
     form = CreateAnnouncementForm()
 
-    # Заповнюємо список категорій
+    # Populate the category list
     form.category.choices = [(category.id, category.name) for category in Category.query.all()]
 
-    # Перевіряємо кількість оголошень користувача
+    # Check the number of user announcements
     user_announcements_count = Announcement.query.filter_by(user_id=current_user.id).count()
     if user_announcements_count >= 3:
-        flash("Ви досягли максимальної кількості оголошень (3). Видаліть одне з існуючих, щоб створити нове.", "warning")
+        flash("You have reached the maximum number of announcements (3). Delete one of your existing announcements to create a new one.", "warning")
         return redirect(url_for("profile"))
 
     if form.validate_on_submit():
-        # Створюємо нове оголошення
+        # Create a new announcement
         announcement = Announcement(
             title=form.title.data,
             description=form.description.data,
@@ -95,17 +113,15 @@ def create_announcement():
         db.session.add(announcement)
         db.session.commit()
 
-        flash("Оголошення успішно створено!", "success")
+        flash("Announcement successfully created!", "success")
         return redirect(url_for("home"))
 
-    return render_template("create_ad.html", form=form)
-
-
+    return render_template("create_ad.html", form=form, user=current_user)
 
 @app.route("/announcement/<int:announcement_id>")
 def announcement_details(announcement_id):
     announcement = Announcement.query.get_or_404(announcement_id)
-    return render_template("ad_detail.html", announcement=announcement)
+    return render_template("ad_detail.html", announcement=announcement, user=current_user)
 
 @app.route("/profile")
 @login_required
@@ -115,15 +131,15 @@ def profile():
 @app.route("/chat")
 @login_required
 def chat():
-    # Отримуємо список користувачів, з якими був діалог (виключаючи себе)
+    # Get the list of users with whom there was a conversation (excluding oneself)
     users = db.session.query(User).join(
         Message, (Message.sender_id == User.id) | (Message.receiver_id == User.id)
     ).filter(
         ((Message.sender_id == current_user.id) | (Message.receiver_id == current_user.id)) &
-        (User.id != current_user.id)  # Виключаємо поточного користувача
+        (User.id != current_user.id)  # Exclude the current user
     ).group_by(User.id).all()
 
-    # Додаємо останнє повідомлення для кожного користувача
+    # Add the last message for each user
     for user in users:
         last_message = Message.query.filter(
             ((Message.sender_id == current_user.id) & (Message.receiver_id == user.id)) |
@@ -131,44 +147,45 @@ def chat():
         ).order_by(Message.sent_at.desc()).first()
         user.last_message = last_message
 
-    return render_template("chat.html", users=users)
+    return render_template("chat.html", users=users, user=current_user)
 
 @app.route("/chat/<int:user_id>")
 @login_required
 def chat_with_user(user_id):
-    # Отримуємо повідомлення між поточним користувачем та вибраним користувачем
+    # Get messages between the current user and the selected user
     messages = Message.query.filter(
         ((Message.sender_id == current_user.id) & (Message.receiver_id == user_id)) |
         ((Message.sender_id == user_id) & (Message.receiver_id == current_user.id))
     ).order_by(Message.sent_at.asc()).all()
 
-    # Отримуємо інформацію про вибраного користувача
+    # Get information about the selected user
     user = User.query.get_or_404(user_id)
 
     return render_template("chat_with_user.html", messages=messages, user=user)
+
 @app.route("/send_message", methods=["POST"])
 @login_required
 def send_message():
     data = request.get_json()
 
-    # Логування отриманих даних для відладки
-    print("Отримані дані:", data)
+    # Log the received data for debugging
+    print("Received data:", data)
 
     if not data:
-        return jsonify({"error": "Немає даних у запиті"}), 400
+        return jsonify({"error": "No data in the request"}), 400
 
     receiver_id = data.get("receiver_id")
     message_text = data.get("message")
 
     if not receiver_id or not message_text:
-        return jsonify({"error": "Необхідно вказати receiver_id та message"}), 400
+        return jsonify({"error": "Receiver ID and message are required"}), 400
 
-    # Перевірка, чи існує отримувач
+    # Check if the receiver exists
     receiver = User.query.get(receiver_id)
     if not receiver:
-        return jsonify({"error": "Отримувача не знайдено"}), 404
+        return jsonify({"error": "Receiver not found"}), 404
 
-    # Створюємо нове повідомлення
+    # Create a new message
     message = Message(
         sender_id=current_user.id,
         receiver_id=receiver_id,
@@ -184,14 +201,53 @@ def send_message():
 def delete_announcement(announcement_id):
     announcement = Announcement.query.get_or_404(announcement_id)
 
-    # Перевіряємо, чи оголошення належить поточному користувачу
+    # Check if the announcement belongs to the current user
     if announcement.user_id != current_user.id:
-        flash("Ви не можете видалити це оголошення.", "danger")
+        flash("You cannot delete this announcement.", "danger")
         return redirect(url_for("profile"))
 
-    # Видаляємо оголошення
+    # Delete the announcement
     db.session.delete(announcement)
     db.session.commit()
 
-    flash("Оголошення успішно видалено!", "success")
+    flash("Announcement successfully deleted!", "success")
     return redirect(url_for("profile"))
+
+@app.route('/edit_profile', methods=['GET', 'POST'])
+@login_required
+def edit_profile():
+    form = EditProfileForm()
+
+    if form.validate_on_submit():
+        # Update the username
+        if form.username.data != current_user.username:
+            # Check if the username is unique
+            existing_user = User.query.filter_by(username=form.username.data).first()
+            if existing_user:
+                flash('This username is already taken. Please choose another one.', 'danger')
+                return redirect(url_for('edit_profile'))
+            current_user.username = form.username.data
+
+        # Update the bio
+        current_user.bio = form.bio.data
+
+        # Update the profile picture
+        if form.profile_picture.data:
+            # Upload the photo to Cloudinary
+            file = form.profile_picture.data
+            result = cloudinary.uploader.upload(file)
+            current_user.profile_picture = result['secure_url']  # Update the photo URL
+        else:
+            # If no photo is uploaded, set the default photo
+            current_user.profile_picture = "https://res.cloudinary.com/dbmj1gkjv/image/upload/f_auto,q_auto/default"
+
+        # Save changes to the database
+        db.session.commit()
+        flash('Profile successfully updated!', 'success')
+        return redirect(url_for('profile'))
+
+    # Populate the form with current user data
+    form.username.data = current_user.username
+    form.bio.data = current_user.bio
+
+    return render_template('edit_profile.html', form=form, user=current_user)

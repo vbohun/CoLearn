@@ -1,59 +1,64 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container">
-    <h2>Профіль користувача</h2>
+<div class="container py-5">
+    <!-- Page Header -->
+    <h2 class="text-center mb-5" style="font-size: 2.5rem; font-weight: bold;">User Profile</h2>
+    
     <div class="row">
-        <!-- Фото профілю -->
-        <div class="col-md-4">
-            <div class="card mb-4">
+        <!-- Profile Photo Block -->
+        <div class="col-lg-4 col-md-5 mb-4">
+            <div class="card shadow-sm border-dark border-1">
                 <div class="card-body text-center">
-                    <img src="{{ url_for('static', filename='images/' + current_user.profile_picture) }}" alt="User Photo" class="rounded-circle mb-3" width="150" height="150">
-                    <h4>{{ user.username }}</h4>
+                    <img src="{{ user.profile_picture }}" alt="User Photo" class="rounded-circle mb-3" width="150" height="150" style="border: 1px solid black;">
+                    <h4 class="font-weight-bold">{{ user.username }}</h4>
+                    
                 </div>
             </div>
         </div>
 
-        <!-- Інформація про користувача -->
-        <div class="col-md-8">
-            <div class="card mb-4">
+        <!-- User Information Block -->
+        <div class="col-lg-8 col-md-7">
+            <div class="card shadow-sm border-1 border-dark mb-4">
                 <div class="card-body">
-                    <h5 class="card-title">Інформація про профіль</h5>
+                    <h5 class="card-title font-weight-bold">Profile Information</h5>
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item">
-                            <strong>Ім'я користувача:</strong> {{ user.username }}
+                            <strong>Username:</strong> {{ user.username }}
                         </li>
                         <li class="list-group-item">
-                            <strong>Електронна пошта:</strong> {{ user.email }}
+                            <strong>Email:</strong> {{ user.email }}
                         </li>
                         <li class="list-group-item">
-                            <strong>Біографія:</strong> {{ user.bio or "Немає інформації" }}
+                            <strong>Biography:</strong> {{ user.bio or "No information" }}
                         </li>
                     </ul>
+                    <a href="{{ url_for('edit_profile') }}" class="btn btn-primary btn-block mt-3">Edit Profile</a>
                 </div>
             </div>
 
-            <!-- Оголошення користувача -->
-            <div class="card">
+            <!-- User Announcements Block -->
+            <div class="card shadow-sm border-1 border-danger mb-4">
                 <div class="card-body">
-                    <h5 class="card-title">Мої оголошення</h5>
+                    <h5 class="card-title font-weight-bold">My Announcements</h5>
                     {% if user.announcements %}
                         <ul class="list-group list-group-flush">
                             {% for announcement in user.announcements %}
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
                                     <div>
                                         <strong>{{ announcement.title }}</strong>
-                                        <p>{{ announcement.description }}</p>
-                                        <small class="text-muted">Категорія: {{ announcement.category.name }}</small>
+                                        <p class="mb-0">{{ announcement.description|truncate(100) }}</p>
+                                        <small class="text-muted">Category: {{ announcement.category.name }}</small>
                                     </div>
                                     <form action="{{ url_for('delete_announcement', announcement_id=announcement.id) }}" method="POST" class="d-inline">
-                                        <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> <!-- Adding CSRF token -->
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                     </form>
                                 </li>
                             {% endfor %}
                         </ul>
                     {% else %}
-                        <p>У вас немає оголошень.</p>
+                        <p class="text-muted">You don't have any announcements.</p>
                     {% endif %}
                 </div>
             </div>

@@ -2,74 +2,86 @@
 
 {% block content %}
 <div class="container">
-    <h2>Чат з {{ user.username }}</h2>
+    <h2 class="text-center mb-4">Chat with {{ user.username }}</h2>
     <div class="row">
-        <!-- Список повідомлень -->
-        <div class="col-md-8">
-            <div class="card mb-4">
-                <div class="card-body" id="chat-messages" style="height: 400px; overflow-y: auto;">
+        <!-- Back Button -->
+        <div class="col-12 mb-3">
+            <a href="{{ url_for('chat') }}" class="btn btn-light border border-primary rounded-pill">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Message List -->
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-sm border-light">
+                <div class="card-body p-4" id="chat-messages" style="height: 400px; overflow-y: auto;">
                     {% for message in messages %}
-                        <div class="mb-3">
-                            <strong>{{ message.sender.username }}:</strong>
-                            <p>{{ message.message }}</p>
-                            <small class="text-muted">{{ message.sent_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        <div class="message mb-3 {% if message.sender.username == current_user.username %}my-message{% else %}other-message{% endif %}">
+                            <div class="message-content">
+                                <strong>{{ message.sender.username }}</strong>
+                                <p class="message-text">{{ message.message }}</p>
+                                <small class="text-muted">{{ message.sent_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
                         </div>
                     {% endfor %}
                 </div>
             </div>
 
-            <!-- Форма для відправки повідомлення -->
-            <form id="send-message-form">
-                <div class="input-group mb-3">
-                    <input type="text" id="message-text" class="form-control" placeholder="Введіть повідомлення...">
-                    <button type="submit" class="btn btn-primary">Надіслати</button>
+            <!-- Message Sending Form -->
+            <form id="send-message-form" class="mt-3">
+                <div class="input-group">
+                    <input type="text" id="message-text" class="form-control" placeholder="Enter your message...">
+                    <button type="submit" class="btn btn-primary">Send</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Передача даних через data-атрибути -->
+<!-- Data Passing via Data Attributes -->
 <div id="chat-data" 
      data-receiver-id="{{ user.id }}" 
      data-current-username="{{ current_user.username|safe }}" 
      data-send-message-url="{{ url_for('send_message') }}">
 </div>
 
-<!-- Вбудований JavaScript -->
+<!-- Embedded JavaScript -->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        // Отримуємо елементи DOM
+        // Get DOM elements
         const sendMessageForm = document.getElementById("send-message-form");
         const messageTextInput = document.getElementById("message-text");
         const chatMessages = document.getElementById("chat-messages");
 
-        // Отримуємо дані з data-атрибутів
+        // Scroll chat to the last message on page load
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // Get data from data attributes
         const chatData = document.getElementById("chat-data");
         const receiverId = chatData.dataset.receiverId;
         const currentUsername = chatData.dataset.currentUsername;
         const sendMessageUrl = chatData.dataset.sendMessageUrl;
 
-        // Отримуємо CSRF-токен
+        // Get CSRF token
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
-        // Обробник події для відправки повідомлення
+        // Event handler for sending message
         sendMessageForm.addEventListener("submit", function (e) {
             e.preventDefault();
             const messageText = messageTextInput.value.trim();
 
-            // Перевірка, чи поле вводу не порожнє
+            // Check if the input is not empty
             if (messageText === "") {
-                alert("Введіть повідомлення!");
+                alert("Please enter a message!");
                 return;
             }
 
-            // Відправка повідомлення на сервер
+            // Send message to server
             fetch(sendMessageUrl, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRFToken": csrfToken  // Додаємо CSRF-токен
+                    "X-CSRFToken": csrfToken  // Add CSRF token
                 },
                 body: JSON.stringify({
                     receiver_id: receiverId,
@@ -78,37 +90,39 @@
             })
             .then(response => {
                 if (!response.ok) {
-                    throw new Error("Помилка при відправці повідомлення");
+                    throw new Error("Error sending message");
                 }
                 return response.json();
             })
             .then(data => {
                 if (data.success) {
-                    // Очистити поле вводу
+                    // Clear the input field
                     messageTextInput.value = "";
 
-                    // Додати нове повідомлення в чат
+                    // Add the new message to the chat
                     const newMessage = document.createElement("div");
-                    newMessage.classList.add("mb-3");
+                    newMessage.classList.add("message", "mb-3", "my-message");
                     newMessage.innerHTML = `
-                        <strong>${currentUsername}:</strong>
-                        <p>${messageText}</p>
-                        <small class="text-muted">Зараз</small>
+                        <div class="message-content">
+                            <strong>${currentUsername}</strong>
+                            <p class="message-text">${messageText}</p>
+                            <small class="text-muted">Just now</small>
+                        </div>
                     `;
                     chatMessages.appendChild(newMessage);
 
-                    // Прокрутити до останнього повідомлення
+                    // Scroll to the last message
                     chatMessages.scrollTop = chatMessages.scrollHeight;
                 }
             })
             .catch(error => {
-                console.error("Помилка при відправці повідомлення:", error);
-                alert("Сталася помилка. Спробуйте ще раз.");
+                console.error("Error sending message:", error);
+                alert("An error occurred. Please try again.");
             });
         });
     });
 </script>
 
-<!-- Додаємо CSRF-токен у HTML -->
+<!-- Add CSRF token to HTML -->
 <meta name="csrf-token" content="{{ csrf_token() }}">
 {% endblock %}
