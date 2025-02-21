@@ -1,6 +1,10 @@
 body {
-    background-color: #f8f9fa;
+    background-color: #f0f0f0; /* Колір фону, можна змінити на бажаний */
+    margin: 0;
+    padding: 0;
+    height: 100vh; /* Забезпечує покриття всього екрану */
 }
+
 
 .card {
     border-radius: 12px;
@@ -466,12 +470,7 @@ a {
     color: #6b7dff;
     text-decoration: none;
 }
-body {
-    font-family: Arial, sans-serif;
-    margin: 20px;
-    padding: 0;
-    background-color: #f0f0f0;
-}
+
 
 h1, h2 {
     color: #333;
