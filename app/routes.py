@@ -1,12 +1,26 @@
+from datetime import datetime
 from flask import render_template, url_for, flash, redirect, request, session, jsonify
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
 from app import app, db
 from app.models import User, Category, Announcement, Message
+from functools import wraps
 from app.forms import LoginForm, RegistrationForm, CreateAnnouncementForm, EditProfileForm
 import cloudinary.uploader
 
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated:
+            flash('You need to log in first.', 'danger')
+            return redirect(url_for('login'))
+        if current_user.role != 'admin':
+            flash('Access denied: Admins only!', 'danger')
+            return redirect(url_for('home'))
+        return f(*args, **kwargs)
+    return decorated_function
 @app.before_request
+
 def require_login():
     open_routes = ["login", "register", "static"]
     if request.endpoint and request.endpoint not in open_routes and not current_user.is_authenticated:
@@ -163,38 +177,34 @@ def chat_with_user(user_id):
 
     return render_template("chat_with_user.html", messages=messages, user=user)
 
-@app.route("/send_message", methods=["POST"])
-@login_required
+
+#-22--2-2-2-2-2-2-22-2-
+@app.route('/send_message', methods=['POST'])
 def send_message():
     data = request.get_json()
+    receiver_id = data.get('receiver_id')
+    message = data.get('message')
 
-    # Log the received data for debugging
-    print("Received data:", data)
+    if receiver_id and message:
+        new_message = Message(sender=current_user, receiver_id=receiver_id, message=message, sent_at=datetime.now())
+        db.session.add(new_message)
+        db.session.commit()
+        return jsonify({"success": True})
+    return jsonify({"success": False})
 
-    if not data:
-        return jsonify({"error": "No data in the request"}), 400
+@app.route('/get_messages', methods=['GET'])
+def get_messages():
+    messages = Message.query.filter(
+        (Message.sender == current_user) | (Message.receiver_id == current_user.id)
+    ).order_by(Message.sent_at.asc()).all()
 
-    receiver_id = data.get("receiver_id")
-    message_text = data.get("message")
+    message_data = [{
+        'sender': message.sender.username,  # передаємо ім'я відправника
+        'message': message.message,
+        'sent_at': message.sent_at.strftime('%Y-%m-%d %H:%M')
+    } for message in messages]
 
-    if not receiver_id or not message_text:
-        return jsonify({"error": "Receiver ID and message are required"}), 400
-
-    # Check if the receiver exists
-    receiver = User.query.get(receiver_id)
-    if not receiver:
-        return jsonify({"error": "Receiver not found"}), 404
-
-    # Create a new message
-    message = Message(
-        sender_id=current_user.id,
-        receiver_id=receiver_id,
-        message=message_text
-    )
-    db.session.add(message)
-    db.session.commit()
-
-    return jsonify({"success": True})
+    return jsonify({'messages': message_data})
 
 @app.route("/delete_announcement/<int:announcement_id>", methods=["POST"])
 @login_required
@@ -251,3 +261,36 @@ def edit_profile():
     form.bio.data = current_user.bio
 
     return render_template('edit_profile.html', form=form, user=current_user)
+@app.route('/admin/dashboard')
+@login_required
+@admin_required
+def admin_dashboard():
+    users = User.query.all()
+    posts = Announcement.query.all()
+    return render_template('admin_dashboard.html', users=users, posts=posts)
+
+
+@app.route('/admin/delete_user/<int:user_id>', methods=['POST'])
+@login_required
+@admin_required
+def delete_user(user_id):
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash("You cannot delete yourself!", "danger")
+        return redirect(url_for('admin_dashboard'))
+    
+    db.session.delete(user)
+    db.session.commit()
+    flash('User deleted successfully.', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/delete_post/<int:post_id>', methods=['POST'])
+@login_required
+@admin_required
+def delete_post(post_id):
+    post = Announcement.query.get_or_404(post_id)
+    db.session.delete(post)
+    db.session.commit()
+    flash('Post deleted successfully.', 'success')
+    return redirect(url_for('admin_dashboard'))
+    

@@ -3,126 +3,154 @@
 {% block content %}
 <div class="container">
     <h2 class="text-center mb-4">Chat with {{ user.username }}</h2>
-    <div class="row">
-        <!-- Back Button -->
-        <div class="col-12 mb-3">
-            <a href="{{ url_for('chat') }}" class="btn btn-light border border-primary rounded-pill">
-                <i class="fas fa-arrow-left"></i> Back
-            </a>
-        </div>
+    
+    <!-- Back Button -->
+    <div class="col-12 mb-3">
+        <a href="{{ url_for('chat') }}" class="btn btn-light border border-primary rounded-pill">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
 
-        <!-- Message List -->
-        <div class="col-md-8 offset-md-2">
-            <div class="card shadow-sm border-light">
-                <div class="card-body p-4" id="chat-messages" style="height: 400px; overflow-y: auto;">
-                    {% for message in messages %}
-                        <div class="message mb-3 {% if message.sender.username == current_user.username %}my-message{% else %}other-message{% endif %}">
-                            <div class="message-content">
-                                <strong>{{ message.sender.username }}</strong>
-                                <p class="message-text">{{ message.message }}</p>
-                                <small class="text-muted">{{ message.sent_at.strftime('%Y-%m-%d %H:%M') }}</small>
-                            </div>
-                        </div>
-                    {% endfor %}
+    <!-- Message List -->
+   <!-- Message List -->
+<div class="col-md-8 offset-md-2">
+    <div class="card shadow-sm border-light">
+        <div class="card-body p-4" id="chat-messages" style="height: 400px; overflow-y: auto;">
+            {% for message in messages %}
+                <div class="message mb-3 {% if message.sender.username == current_user.username %}my-message{% else %}other-message{% endif %}">
+                    <div class="message-content">
+                        <strong>{{ message.sender.username }}</strong>
+                        <p class="message-text">{{ message.message }}</p>
+                        <small class="text-muted">{{ message.sent_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Message Sending Form -->
-            <form id="send-message-form" class="mt-3">
-                <div class="input-group">
-                    <input type="text" id="message-text" class="form-control" placeholder="Enter your message...">
-                    <button type="submit" class="btn btn-primary">Send</button>
-                </div>
-            </form>
+            {% endfor %}
         </div>
     </div>
-</div>
+
+    <!-- Message Sending Form -->
+    
+<!-- Message Sending Form -->
+<form id="send-message-form" class="mt-3">
+    <div class="input-group">
+        <input type="text" id="message-text" class="form-control" placeholder="Enter your message...">
+        <button type="submit" class="btn btn-primary">Send</button>
+    </div>
+</form>
+
+
+
 
 <!-- Data Passing via Data Attributes -->
 <div id="chat-data" 
      data-receiver-id="{{ user.id }}" 
      data-current-username="{{ current_user.username|safe }}" 
-     data-send-message-url="{{ url_for('send_message') }}">
+     data-send-message-url="{{ url_for('send_message') }}"
+     data-get-messages-url="{{ url_for('get_messages') }}">
 </div>
 
 <!-- Embedded JavaScript -->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        // Get DOM elements
+        // DOM elements
         const sendMessageForm = document.getElementById("send-message-form");
         const messageTextInput = document.getElementById("message-text");
         const chatMessages = document.getElementById("chat-messages");
-
-        // Scroll chat to the last message on page load
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-
-        // Get data from data attributes
         const chatData = document.getElementById("chat-data");
+    
+        // Data attributes from HTML
         const receiverId = chatData.dataset.receiverId;
         const currentUsername = chatData.dataset.currentUsername;
         const sendMessageUrl = chatData.dataset.sendMessageUrl;
-
+        const getMessagesUrl = chatData.dataset.getMessagesUrl;
+    
         // Get CSRF token
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-
-        // Event handler for sending message
+    
+        // Scroll chat to the last message on page load
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    
+        // Function to send message
         sendMessageForm.addEventListener("submit", function (e) {
             e.preventDefault();
             const messageText = messageTextInput.value.trim();
-
-            // Check if the input is not empty
+    
             if (messageText === "") {
                 alert("Please enter a message!");
                 return;
             }
-
-            // Send message to server
+    
             fetch(sendMessageUrl, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRFToken": csrfToken  // Add CSRF token
+                    "X-CSRFToken": csrfToken
                 },
                 body: JSON.stringify({
                     receiver_id: receiverId,
                     message: messageText
                 })
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Error sending message");
-                }
-                return response.json();
-            })
+            .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // Clear the input field
-                    messageTextInput.value = "";
-
-                    // Add the new message to the chat
-                    const newMessage = document.createElement("div");
-                    newMessage.classList.add("message", "mb-3", "my-message");
-                    newMessage.innerHTML = `
-                        <div class="message-content">
-                            <strong>${currentUsername}</strong>
-                            <p class="message-text">${messageText}</p>
-                            <small class="text-muted">Just now</small>
-                        </div>
-                    `;
-                    chatMessages.appendChild(newMessage);
-
-                    // Scroll to the last message
+                    messageTextInput.value = ""; // Clear input field
+                    appendMessage(currentUsername, messageText);
                     chatMessages.scrollTop = chatMessages.scrollHeight;
+                } else {
+                    alert("Error sending message!");
                 }
             })
             .catch(error => {
-                console.error("Error sending message:", error);
-                alert("An error occurred. Please try again.");
+                console.error("Error:", error);
+                alert("Something went wrong. Please try again.");
             });
         });
+    
+        // Function to append message to chat
+        function appendMessage(username, messageText) {
+            const newMessage = document.createElement("div");
+            newMessage.classList.add("message", "mb-3", "my-message");
+            newMessage.innerHTML = `
+                <div class="message-content">
+                    <strong>${username}</strong>
+                    <p class="message-text">${messageText}</p>
+                    <small class="text-muted">Just now</small>
+                </div>
+            `;
+            chatMessages.appendChild(newMessage);
+        }
+    
+        // Function to fetch new messages
+        function fetchNewMessages() {
+            fetch(getMessagesUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.messages && data.messages.length > 0) {
+                        data.messages.forEach(msg => {
+                            const messageElement = document.createElement("div");
+                            messageElement.classList.add("message", "mb-3", msg.sender === currentUsername ? "my-message" : "other-message");
+                            messageElement.innerHTML = `
+                                <div class="message-content">
+                                    <strong>${msg.sender}</strong> <!-- тут ім'я відправника -->
+                                    <p class="message-text">${msg.message}</p>
+                                    <small class="text-muted">${msg.sent_at}</small>
+                                </div>
+                            `;
+                            chatMessages.appendChild(messageElement);
+                        });
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+                })
+                .catch(error => console.error("Error fetching messages:", error));
+        }
+    
+        // Polling for new messages every 2 seconds
+        setInterval(fetchNewMessages, 2000);
     });
+    
+   
 </script>
 
-<!-- Add CSRF token to HTML -->
 <meta name="csrf-token" content="{{ csrf_token() }}">
 {% endblock %}

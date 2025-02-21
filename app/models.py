@@ -15,6 +15,8 @@ class User(UserMixin, db.Model):
     profile_picture = db.Column(db.String(255), nullable=True, default=DEFAULT_PROFILE_PIC)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     bio = db.Column(db.String(500), nullable=True)
+    role = db.Column(db.String(50), nullable=True, default='user')
+
 
     announcements = db.relationship('Announcement', backref='user', lazy=True)
     sent_messages = db.relationship('Message', foreign_keys='Message.sender_id', backref='sender', lazy=True)

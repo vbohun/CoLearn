@@ -120,30 +120,95 @@ body {
 }
 
 /* Стилі для форми вводу */
+/* Стилі для форми вводу */
 .input-group {
     margin-top: 20px;
     font-family: 'Arial', sans-serif;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
 }
 
 .input-group .form-control {
-    border-radius: 25px;
+    border-radius: 25px; /* Стандартне округлення */
     padding: 15px;
     font-size: 16px;
     height: 50px;
+    width: 100%;
+    box-sizing: border-box; /* щоб padding не виходив за межі елемента */
+    border: 1px solid #ccc;
+    transition: border-color 0.3s ease;
+}
+
+.input-group .form-control:focus {
+    border-color: #007bff; /* Колір при фокусі */
+    outline: none;
 }
 
 .input-group .btn {
-    border-radius: 25px;
-    padding: 15px;
-    font-size: 16px;
-    height: 50px;
+    width: 120px; /* Ширина кнопки */
+    height: 50px; /* Висота кнопки */
+    border-radius: 30px; /* Стандартне округлення */
     background-color: #007bff;
     color: #fff;
+    border: none;
+    font-size: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Центруємо текст всередині кнопки */
+    cursor: pointer;
+    padding: 0; /* Видаляємо паддінг */
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2); /* Тінь для глибини */
+    transition: all 0.3s ease; /* Плавний перехід */
 }
 
+/* Ефекти на кнопці */
 .input-group .btn:hover {
-    background-color: #0056b3;
+    background-color: #0056b3; /* Темніший відтінок при наведенні */
+    box-shadow: 0 6px 12px rgba(0, 123, 255, 0.3); /* Посилена тінь */
+    transform: translateY(-2px); /* Легкий ефект підняття */
 }
+
+/* Медіа-запити для адаптивності */
+
+/* Для екранів менше 768px (мобільні телефони) */
+@media (max-width: 768px) {
+    .input-group {
+        flex-direction: column; /* Розміщуємо елементи вертикально */
+        align-items: stretch; /* Поля та кнопка заповнюють ширину */
+    }
+
+    .input-group .form-control {
+        border-radius: 10px; /* Прямокутне поле для мобільних */
+        width: 100%; /* Поле займає всю ширину */
+    }
+
+    .input-group .btn {
+        width: 100%; /* Кнопка займає всю ширину */
+        border-radius: 10px; /* Прямокутна кнопка на мобільному */
+        margin-top: 10px; /* Відступ між полем і кнопкою */
+    }
+}
+
+/* Для великих екранів (ПК) */
+@media (min-width: 769px) {
+    .input-group {
+        flex-direction: row; /* Розміщуємо елементи в ряд */
+        gap: 10px; /* Відступ між полем вводу та кнопкою */
+    }
+
+    .input-group .form-control {
+        width: 80%; /* Поле вводу займає 80% ширини */
+    }
+
+    .input-group .btn {
+        width: 50px; /* Ширина кнопки */
+        height: 50px; /* Висота кнопки */
+        border-radius: 50%; /* Кругла кнопка для ПК */
+    }
+}
+
 
 /* Відступи і стилі для кнопки вводу */
 button[type="submit"] {
@@ -400,4 +465,53 @@ p {
 a {
     color: #6b7dff;
     text-decoration: none;
+}
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    padding: 0;
+    background-color: #f0f0f0;
+}
+
+h1, h2 {
+    color: #333;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background-color: #555;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+button {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background-color: #c0392b;
+}
+
+a {
+    text-decoration: none;
+    color: #3498db;
 }
