@@ -3,7 +3,5 @@ from flask_migrate import upgrade
 
 
 if __name__ == '__main__':
-      with app.app_context():
-        upgrade()
-socketio.run(app, debug=True)
+  socketio.run(app, debug=True)
 
