@@ -1,39 +1,157 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+    /* Стилі для категорій */
+    .category-btn {
+        margin: 0 8px 8px 0;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border-radius: 25px;
+        padding: 8px 16px;
+    }
+    
+    .category-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .category-btn::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255,255,255,0.2);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .category-btn:hover::after {
+        transform: translateX(0);
+    }
+    
+    /* Стилі для кнопки Show More/Less */
+    .toggle-categories-btn {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        padding: 10px 20px;
+        font-weight: 500;
+        margin: 15px 0 30px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .toggle-categories-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    
+    .toggle-categories-btn .arrow-icon {
+        margin-left: 8px;
+        transition: transform 0.3s ease;
+    }
+    
+    /* Стилі для карток оголошень */
+    .announcement-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .announcement-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    
+    .card-body {
+        padding: 20px;
+    }
+    
+    .card-title {
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #2c3e50;
+    }
+    
+    .card-text {
+        color: #495057;
+        margin-bottom: 15px;
+    }
+    
+    /* Стилі для пагінації */
+    .pagination .page-item .page-link {
+        border-radius: 50% !important;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 5px;
+        border: none;
+        color: #495057;
+        transition: all 0.3s ease;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+    }
+    
+    .pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+        background-color: #f8f9fa;
+        color: #2575fc;
+    }
+</style>
+
 <div class="container">
-    <h2>Categories</h2>
+    <h2 class="mb-4">Categories</h2>
     <div class="mb-3" id="categories-container">
         {% for category in categories %}
-        <button class="btn btn-outline-primary category-btn" 
+        <button class="btn btn-outline-primary category-btn {% if loop.index > 11 %}d-none{% endif %}" 
                 onclick="toggleCategoryFilter('{{ category.id }}')" 
-                id="category-btn-{{ category.id }}" 
-                style="margin-right: 5px; margin-bottom: 5px;">
+                id="category-btn-{{ category.id }}">
             {{ category.name }}
         </button>
         {% endfor %}
     </div>
-    <button class="btn-show-more" id="show-more-btn" onclick="toggleShowMore()">
-        Show more <span id="arrow-icon">▼</span>
+    {% if categories|length > 11 %}
+<div class="d-flex justify-content-center align-items-center">
+    <button class="toggle-categories-btn" id="show-more-btn" onclick="toggleShowMore()">
+        <span id="btn-text">Show more</span>
+        <i class="fas fa-chevron-down arrow-icon" id="arrow-icon"></i>
     </button>
 </div>
+{% endif %}
 
-<h2>Announcements</h2>
+</div>
+
+<h2 class="mb-4">Announcements</h2>
 <div id="announcements-list" class="row">
     {% for announcement in announcements.items %}
         <div class="col-md-6 mb-4 card-container" data-category-id="{{ announcement.category.id }}">
-            <div class="card shadow-sm">
+            <div class="card announcement-card">
                 <div class="card-body">
                     <h5 class="card-title">{{ announcement.title }}</h5>
                     <p class="card-text">{{ announcement.description }}</p>
-                    <p class="text-muted">
-                        <small>Category: {{ announcement.category.name }}</small>
-                    </p>
-                    <p class="text-muted">
-                        <small>Author: {{ announcement.user.username }}</small>
-                    </p>
-                    <a href="{{ url_for('announcement_details', announcement_id=announcement.id) }}" 
-                       class="btn btn-outline-primary">View details</a>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-primary-light text-primary">{{ announcement.category.name }}</span>
+                            <small class="text-muted d-block mt-1">By {{ announcement.user.username }}</small>
+                        </div>
+                        <a href="{{ url_for('announcement_details', announcement_id=announcement.id) }}" 
+                           class="btn btn-outline-primary btn-sm">View details</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -41,7 +159,7 @@
 </div>
 
 <!-- Pagination -->
-<nav aria-label="Page navigation">
+<nav aria-label="Page navigation" class="mt-5">
     <ul class="pagination justify-content-center">
         {% if announcements.has_prev %}
             <li class="page-item">
@@ -80,26 +198,22 @@
         {% endif %}
     </ul>
 </nav>
-</div>
 
 <script>
 let selectedCategory = null;
 let showAllCategories = false;
-const maxVisibleCategories = 20; // Number of categories to show initially
-
-window.onload = function() {
-    showAllCategories = false; // Initially, categories are collapsed
-    toggleShowMore(); // Initialize category display
-};
+const maxVisibleCategories = 11;
 
 function toggleCategoryFilter(categoryId) {
     const button = document.getElementById(`category-btn-${categoryId}`);
 
     if (selectedCategory === categoryId) {
+        // Deselect if clicking the same category
         selectedCategory = null;
         button.classList.remove('btn-primary');
         button.classList.add('btn-outline-primary');
     } else {
+        // Deselect previous and select new
         if (selectedCategory !== null) {
             const previousButton = document.getElementById(`category-btn-${selectedCategory}`);
             previousButton.classList.remove('btn-primary');
@@ -110,15 +224,6 @@ function toggleCategoryFilter(categoryId) {
         button.classList.add('btn-primary');
     }
 
-    filterAnnouncements();
-}
-
-function resetFilter() {
-    selectedCategory = null;
-    document.querySelectorAll('.btn-primary').forEach(btn => {
-        btn.classList.remove('btn-primary');
-        btn.classList.add('btn-outline-primary');
-    });
     filterAnnouncements();
 }
 
@@ -133,19 +238,60 @@ function filterAnnouncements() {
 
 function toggleShowMore() {
     const categoryButtons = document.querySelectorAll('.category-btn');
+    const showMoreBtn = document.getElementById('show-more-btn');
+    const btnText = document.getElementById('btn-text');
+    const arrowIcon = document.getElementById('arrow-icon');
+    
+    showAllCategories = !showAllCategories;
 
+    // Анімація перемикання категорій
     categoryButtons.forEach((btn, index) => {
         if (showAllCategories || index < maxVisibleCategories) {
-            btn.style.display = 'inline-block';
+            btn.classList.remove('d-none');
+            btn.style.animation = 'fadeIn 0.3s ease-out';
         } else {
-            btn.style.display = 'none';
+            btn.classList.add('d-none');
         }
     });
 
-    const showMoreBtn = document.getElementById('show-more-btn');
-    showMoreBtn.textContent = showAllCategories ? 'Show less' : 'Show more';
-    showAllCategories = !showAllCategories;
+    // Оновлення кнопки
+    if (showAllCategories) {
+        btnText.textContent = 'Show less';
+        arrowIcon.classList.remove('fa-chevron-down');
+        arrowIcon.classList.add('fa-chevron-up');
+    } else {
+        btnText.textContent = 'Show more';
+        arrowIcon.classList.remove('fa-chevron-up');
+        arrowIcon.classList.add('fa-chevron-down');
+    }
 }
+
+// Додамо анімацію для карток при завантаженні
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card-container');
+    cards.forEach((card, index) => {
+        card.style.animation = `fadeInUp 0.5s ease-out ${index * 0.1}s forwards`;
+        card.style.opacity = '0';
+    });
+
+    // Ініціалізація категорій
+    showAllCategories = false;
+    // toggleShowMore(); <-- ВИДАЛИ або закоментуй
+});
+
+// Анімації
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+`;
+document.head.appendChild(style);
 </script>
 
 {% endblock %}

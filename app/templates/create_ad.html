@@ -14,9 +14,16 @@
             {% endif %}
         </div>
 
-        <div class="mb-3">
+        <div class="mb-3 position-relative">
             {{ form.description.label(class="form-label") }}
-            {{ form.description(class="form-control", rows=5) }}
+            <div class="position-relative">
+                {{ form.description(class="form-control pe-5", rows=5) }}
+                <span id="rulesIcon" class="position-absolute text-danger" 
+                      style="top: 10px; right: 15px; cursor: pointer;" 
+                      title="Community Rules">
+                    &#x26A0;
+                </span>
+            </div>
             {% if form.description.errors %}
                 <div class="text-danger">{{ form.description.errors[0] }}</div>
             {% endif %}
@@ -33,4 +40,83 @@
         <button type="submit" class="btn btn-primary">Create Announcement</button>
     </form>
 </div>
+
+<!-- Rules Modal -->
+<div id="rulesModal" class="rules-modal">
+    <div class="rules-content">
+        <span class="close-btn" id="closeRules">&times;</span>
+        <h5>Community Rules</h5>
+        <ul>
+            <li>❌ No profanity or offensive language.</li>
+            <li>❌ No threats, hate speech, or harassment.</li>
+            <li>❌ No personal information sharing.</li>
+            <li>✅ Be respectful and constructive.</li>
+            <li>✅ Stay on topic and support learning.</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .rules-modal {
+        display: none;
+        position: fixed;
+        z-index: 1050;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .rules-content {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 500px;
+        width: 90%;
+        position: relative;
+        box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 24px;
+        cursor: pointer;
+        color: #888;
+    }
+
+    .close-btn:hover {
+        color: #000;
+    }
+
+    .rules-content h5 {
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+
+    .rules-content ul {
+        padding-left: 20px;
+    }
+</style>
+
+<script>
+    document.getElementById('rulesIcon').addEventListener('click', () => {
+        document.getElementById('rulesModal').style.display = 'flex';
+    });
+
+    document.getElementById('closeRules').addEventListener('click', () => {
+        document.getElementById('rulesModal').style.display = 'none';
+    });
+
+    // Закривати при натисканні поза модальним вікном
+    window.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('rulesModal')) {
+            document.getElementById('rulesModal').style.display = 'none';
+        }
+    });
+</script>
 {% endblock %}

@@ -1,9 +1,9 @@
-from datetime import datetime, UTC
+from datetime import datetime, UTC,  timedelta
 from flask_login import UserMixin
 from app import  login_manager
 from . import db
 
-DEFAULT_PROFILE_PIC = "https://res.cloudinary.com/dbmj1gkjv/image/upload/v1740049046/default.jpg"
+DEFAULT_PROFILE_PIC = "https://res.cloudinary.com/dbmj1gkjv/image/upload/v1745330667/xs5jiqhh1ajj6zk5znxd.jpg"
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
@@ -23,11 +23,12 @@ class User(UserMixin, db.Model):
     received_messages = db.relationship('Message', foreign_keys='Message.receiver_id', backref='receiver', lazy=True)
     admin_actions = db.relationship('AdminAction', backref='admin', lazy=True)
 
-    def __init__(self, username, email, password_hash, profile_picture=None):
+    def __init__(self, username, email, password_hash, profile_picture=None, role='user'):
         self.username = username
         self.email = email
         self.password_hash = password_hash
         self.profile_picture = profile_picture or DEFAULT_PROFILE_PIC
+        self.role = role
 
     def get_id(self):
         return str(self.id)
@@ -74,7 +75,14 @@ class Message(db.Model):
 
     def __repr__(self):
         return f'<Message {self.id}>'
-
+    def is_online(self):
+        """Перевіряє, чи користувач онлайн (активний протягом останніх 5 хвилин)"""
+        from app import socketio
+        if hasattr(socketio, 'online_users'):
+            last_seen = socketio.online_users.get(self.id)
+            if last_seen:
+                return (datetime.now() - last_seen) < timedelta(minutes=5)
+        return False
 
 class AdminAction(db.Model):
     __tablename__ = 'admin_actions'

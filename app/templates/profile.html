@@ -3,7 +3,9 @@
 {% block content %}
 <div class="container py-5">
     <!-- Page Header -->
-    <h2 class="text-center mb-5" style="font-size: 2.5rem; font-weight: bold;">User Profile</h2>
+    <h2 class="text-center mb-5" style="font-size: 2.5rem; font-weight: bold;">
+        {% if user.id == current_user.id %}My Profile{% else %}User Profile{% endif %}
+    </h2>
     
     <div class="row">
         <!-- Profile Photo Block -->
@@ -13,6 +15,14 @@
                     <img src="{{ user.profile_picture }}" alt="User Photo" class="rounded-circle mb-3" width="150" height="150" style="border: 1px solid black;">
                     <h4 class="font-weight-bold">{{ user.username }}</h4>
                     
+                    <!-- Action buttons -->
+                    <div class="mt-3">
+                        {% if user.id == current_user.id %}
+                            <a href="{{ url_for('edit_profile') }}" class="btn btn-primary btn-block">Edit Profile</a>
+                        {% else %}
+                            <a href="{{ url_for('chat_with_user', user_id=user.id) }}" class="btn btn-success btn-block">Send Message</a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -26,21 +36,24 @@
                         <li class="list-group-item">
                             <strong>Username:</strong> {{ user.username }}
                         </li>
-                        <li class="list-group-item">
-                            <strong>Email:</strong> {{ user.email }}
-                        </li>
+                        {% if user.id == current_user.id %}
+                            <li class="list-group-item">
+                                <strong>Email:</strong> {{ user.email }}
+                            </li>
+                        {% endif %}
                         <li class="list-group-item">
                             <strong>Biography:</strong> {{ user.bio or "No information" }}
                         </li>
                     </ul>
-                    <a href="{{ url_for('edit_profile') }}" class="btn btn-primary btn-block mt-3">Edit Profile</a>
                 </div>
             </div>
 
             <!-- User Announcements Block -->
             <div class="card shadow-sm border-1 border-danger mb-4">
                 <div class="card-body">
-                    <h5 class="card-title font-weight-bold">My Announcements</h5>
+                    <h5 class="card-title font-weight-bold">
+                        {% if user.id == current_user.id %}My Announcements{% else %}{{ user.username }}'s Announcements{% endif %}
+                    </h5>
                     {% if user.announcements %}
                         <ul class="list-group list-group-flush">
                             {% for announcement in user.announcements %}
@@ -50,15 +63,23 @@
                                         <p class="mb-0">{{ announcement.description|truncate(100) }}</p>
                                         <small class="text-muted">Category: {{ announcement.category.name }}</small>
                                     </div>
-                                    <form action="{{ url_for('delete_announcement', announcement_id=announcement.id) }}" method="POST" class="d-inline">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> <!-- Adding CSRF token -->
-                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                    </form>
+                                    {% if user.id == current_user.id %}
+                                        <form action="{{ url_for('delete_announcement', announcement_id=announcement.id) }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    {% endif %}
                                 </li>
                             {% endfor %}
                         </ul>
                     {% else %}
-                        <p class="text-muted">You don't have any announcements.</p>
+                        <p class="text-muted">
+                            {% if user.id == current_user.id %}
+                                You don't have any announcements.
+                            {% else %}
+                                This user doesn't have any announcements.
+                            {% endif %}
+                        </p>
                     {% endif %}
                 </div>
             </div>

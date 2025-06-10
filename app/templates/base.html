@@ -1,21 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+   
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}CoLearn{% endblock %}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+        .search-input {
+            padding-right: 30px;
+        }
+        .clear-search {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+            display: none;
+        }
+        .clear-search:hover {
+            color: #495057;
+        }
+    
+        /* Приховати нативний хрестик в input[type="search"] */
+        input[type="search"]::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+            display: none;
+        }
+        input[type="search"]::-moz-search-clear {
+            display: none;
+        }
+        input[type="search"]::-ms-clear {
+            display: none;
+        }
+        #flashMessage {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1055;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            opacity: 0.95;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+    
+        #flashMessage.hide {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-20px);
+            pointer-events: none;
+        }
+    </style>
+    
+    
 </head>
 <body>
     <!-- Flash message -->
     {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <div id="flashMessage" class="alert alert-info fixed-top m-3" role="alert">
-                {{ messages[0] }}
-            </div>
-        {% endif %}
-    {% endwith %}
+    {% if messages %}
+        <div id="flashMessage" class="alert alert-info shadow-sm" role="alert">
+            {{ messages[0] }}
+        </div>
+    {% endif %}
+{% endwith %}
 
     <!-- Header for unauthorized users -->
     {% if not current_user.is_authenticated %}
@@ -54,10 +112,15 @@
                         <a class="nav-link nowrap" href="{{ url_for('create_announcement') }}">Create Announcement</a>
                     </li>
                 </ul>
-                <form class="d-flex mx-auto" action="{{ url_for('home') }}" method="GET">
-                    <input class="form-control me-2" type="search" name="query" placeholder="Search by title" aria-label="Search">
-                    <button class="btn btn-outline-light" type="submit">Search</button>
+                <form class="d-flex mx-auto search-container" action="{{ url_for('home') }}" method="GET" id="searchForm">
+                    <div class="position-relative w-100">
+                        <input class="form-control me-2 search-input pe-5" type="search" name="query" placeholder="Search by title"
+                               aria-label="Search" value="{{ request.args.get('query', '') }}" id="searchInput">
+                        <span class="clear-search" id="clearSearch"><i class="fas fa-times"></i></span>
+                    </div>
+                    <button class="btn btn-outline-light ms-2" type="submit">Search</button>
                 </form>
+                
                 <ul class="navbar-nav ms-3">
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -83,16 +146,52 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- JavaScript for hiding flash messages after 4 seconds -->
+    <!-- JavaScript for hiding flash messages after 4 seconds and search functionality -->
     <script>
-        window.onload = function() {
-            let flashMessage = document.getElementById('flashMessage');
-            if (flashMessage) {
-                setTimeout(function() {
-                    flashMessage.style.display = 'none';
-                }, 4000); // Hide after 4 seconds
+        window.onload = function () {
+            const searchInput = document.getElementById('searchInput');
+            const clearSearch = document.getElementById('clearSearch');
+            const searchForm = document.getElementById('searchForm');
+    
+            if (searchInput && clearSearch) {
+                // Показувати хрестик тільки коли є текст
+                searchInput.addEventListener('input', function () {
+                    clearSearch.style.display = this.value ? 'block' : 'none';
+                });
+    
+                // Ініціалізація (при перезавантаженні з query)
+                clearSearch.style.display = searchInput.value ? 'block' : 'none';
+    
+                // Клік по хрестику – очищення і перехід на URL без query
+                clearSearch.addEventListener('click', function () {
+                    searchInput.value = '';
+                    clearSearch.style.display = 'none';
+    
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('query');
+                    window.location.href = url.pathname;
+                });
+    
+                // Якщо користувач натискає Enter на порожньому полі – також очистити query
+                searchForm.addEventListener('submit', function (e) {
+                    if (searchInput.value.trim() === '') {
+                        e.preventDefault();
+                        const url = new URL(window.location.href);
+                        url.searchParams.delete('query');
+                        window.location.href = url.pathname;
+                    }
+                });
             }
+            // Плавне зникнення flash-повідомлення через 4 секунди
+const flash = document.getElementById('flashMessage');
+if (flash) {
+    setTimeout(() => {
+        flash.classList.add('hide');
+    }, 1500);
+}
+
         };
     </script>
+    
 </body>
 </html>

@@ -9,7 +9,19 @@ body {
 .card {
     border-radius: 12px;
 }
+.message-actions {
+    margin-left: 10px;
+    font-size: 0.8em;
+}
 
+.message-actions a {
+    color: #666;
+    text-decoration: none;
+}
+
+.message-actions a:hover {
+    text-decoration: underline;
+}
 .btn-primary {
     background-color: #007bff;
     border: none;
@@ -193,6 +205,51 @@ body {
         border-radius: 10px; /* Прямокутна кнопка на мобільному */
         margin-top: 10px; /* Відступ між полем і кнопкою */
     }
+    /* Форму пошуку зробити ширшою на мобільних пристроях */
+    form.d-flex {
+        width: 100%;
+        margin: 0;
+    }
+
+    /* Збільшити розмір шрифту для логотипу */
+    .navbar-brand {
+        font-size: 1.5rem;
+    }
+
+    /* Зробити меню більш компактним на мобільних */
+    .navbar-collapse {
+        padding-top: 10px;
+    }
+
+    /* Приховати меню і показувати лише важливі елементи */
+    .navbar-nav {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .navbar-nav .nav-item {
+        display: none;
+    }
+
+    /* Покажемо лише перші два пункти меню */
+    .navbar-nav .nav-item:nth-child(1), /* Чати */
+    .navbar-nav .nav-item:nth-child(2) { /* Створити оголошення */
+        display: block;
+    }
+
+    /* Додатково зробимо користувацьке меню з іконкою компактним */
+    .navbar-nav .dropdown-menu {
+        position: absolute;
+        right: 0;
+        left: unset;
+        top: 50px;
+    }
+
+    /* Зменшення відступів для адаптивності */
+    .navbar-nav .nav-item a {
+        font-size: 1rem;
+    }
 }
 
 /* Для великих екранів (ПК) */
@@ -322,53 +379,7 @@ form button:hover {
 }
 
 /* Адаптивність для мобільних пристроїв */
-@media (max-width: 767px) {
-    /* Форму пошуку зробити ширшою на мобільних пристроях */
-    form.d-flex {
-        width: 100%;
-        margin: 0;
-    }
 
-    /* Збільшити розмір шрифту для логотипу */
-    .navbar-brand {
-        font-size: 1.5rem;
-    }
-
-    /* Зробити меню більш компактним на мобільних */
-    .navbar-collapse {
-        padding-top: 10px;
-    }
-
-    /* Приховати меню і показувати лише важливі елементи */
-    .navbar-nav {
-        display: flex;
-        justify-content: space-between;
-        width: 100%;
-    }
-
-    .navbar-nav .nav-item {
-        display: none;
-    }
-
-    /* Покажемо лише перші два пункти меню */
-    .navbar-nav .nav-item:nth-child(1), /* Чати */
-    .navbar-nav .nav-item:nth-child(2) { /* Створити оголошення */
-        display: block;
-    }
-
-    /* Додатково зробимо користувацьке меню з іконкою компактним */
-    .navbar-nav .dropdown-menu {
-        position: absolute;
-        right: 0;
-        left: unset;
-        top: 50px;
-    }
-
-    /* Зменшення відступів для адаптивності */
-    .navbar-nav .nav-item a {
-        font-size: 1rem;
-    }
-}
 
 
 .nowrap {
