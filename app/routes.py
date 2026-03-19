@@ -2,9 +2,9 @@ from datetime import datetime
 from flask import render_template, url_for, flash, redirect, request, session, jsonify
 from flask_login import login_user, login_required, logout_user, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
-from app import app, db
 from app.models import User, Category, Announcement, Message
 from functools import wraps
+from app import app, db
 from app.forms import LoginForm, RegistrationForm, CreateAnnouncementForm, EditProfileForm
 import cloudinary.uploader
 from flask_socketio import emit, join_room, leave_room

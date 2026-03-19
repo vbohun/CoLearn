@@ -325,7 +325,7 @@ a.btn-light:hover {
 }
 
 .navbar-toggler-icon {
-    background-color: #f39c12;
+    background-color: #282d30;
 }
 
 /* Стилі для пошукової форми */
@@ -509,7 +509,7 @@ tr:nth-child(even) {
 }
 
 button {
-    background-color: #e74c3c;
+    background-color: #928686;
     color: white;
     border: none;
     padding: 5px 10px;
@@ -518,7 +518,7 @@ button {
 }
 
 button:hover {
-    background-color: #c0392b;
+    background-color: #9e9696;
 }
 
 a {
