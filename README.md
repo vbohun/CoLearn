@@ -8,4 +8,4 @@ Add required data to the database (categories and their directions must be inser
 
 ## Security
 
-Sensitive data (API keys, database credentials) are stored in environment variables and not included in the repository.
+Sensitive data (API keys, database credentials) are stored in environment variables and not included in the repository.v
